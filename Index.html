@@ -1,0 +1,63 @@
+#include <iostream>
+#include <fstream>
+#include "eos_types.h"
+
+void InitializeEOSPlatform()
+{
+    // Prepare client credentials
+    EOS_Platform_ClientCredentials creds;
+    creds.ClientId = "YOUR_CLIENT_ID";
+    creds.ClientSecret = "YOUR_CLIENT_SECRET";
+
+    // Prepare RTC options
+    EOS_Platform_RTCOptions rtcOptions;
+    rtcOptions.ApiVersion = EOS_PLATFORM_RTCOPTIONS_API_LATEST;
+    rtcOptions.PlatformSpecificOptions = nullptr; // no specific options
+
+    // Prepare platform options
+    EOS_Platform_Options options;
+    options.ApiVersion = EOS_PLATFORM_OPTIONS_API_LATEST;
+    options.Reserved = nullptr;
+    options.ProductId = "YOUR_PRODUCT_ID";
+    options.SandboxId = "YOUR_SANDBOX_ID";
+    options.ClientCredentials = creds;
+    options.bIsServer = EOS_FALSE; // assume client
+    options.EncryptionKey = "YOUR_256BIT_KEY";
+    options.OverrideCountryCode = "US";
+    options.OverrideLocaleCode = "en_US";
+    options.DeploymentId = "YOUR_DEPLOYMENT_ID";
+    options.Flags = EOS_PF_LOADING_IN_EDITOR | EOS_PF_WINDOWS_ENABLE_OVERLAY_D3D9;
+    options.CacheDirectory = "C:\\Temp\\EOSCache";
+    options.TickBudgetInMilliseconds = 100; // 100 ms tick budget
+    options.RTCOptions = &rtcOptions;
+
+    // Call EOS_Platform_Create (assumed signature)
+    extern "C" void EOS_Platform_Create(const EOS_Platform_Options* options);
+    EOS_Platform_Create(&options);
+}
+
+int main()
+{
+    std::cout << "Initializing EOS Platform..." << std::endl;
+    InitializeEOSPlatform();
+
+    // Dummy tick
+    std::cout << "Ticking EOS Platform..." << std::endl;
+    // Assuming EOS_Platform_Tick function exists
+    extern "C" void EOS_Platform_Tick();
+    EOS_Platform_Tick();
+
+    // Write a log file
+    std::ofstream log("C:\\Temp\\EOSCache\\log.txt");
+    if (log.is_open())
+    {
+        log << "EOS Platform initialized successfully." << std::endl;
+        log.close();
+    }
+    else
+    {
+        std::cerr << "Failed to open log file." << std::endl;
+    }
+
+    return 0;
+}
